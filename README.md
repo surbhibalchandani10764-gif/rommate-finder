@@ -80,22 +80,6 @@ For local development, the project can connect to MongoDB running on the compute
 mongodb://localhost:27017/
 ```
 
-For online deployment, MongoDB Compass is not enough because Compass is only a desktop database management tool. Use MongoDB Atlas for the hosted database.
-
-Deployment database steps:
-
-1. Create a free MongoDB Atlas cluster.
-2. Create a database user and password.
-3. Allow network access from the deployment server.
-4. Copy the Atlas connection string.
-5. Use the Atlas connection string in the backend instead of the local MongoDB URL.
-
-Example Atlas URL format:
-
-```text
-mongodb+srv://username:password@cluster-name.mongodb.net/database-name
-```
-
 ## Deployment Notes
 
 GitHub Pages can host only static frontend files such as HTML, CSS, and browser JavaScript. This project also has a Node.js backend, file uploads, and MongoDB, so the full project should be deployed on a backend hosting platform such as Render, Railway, or similar services.
@@ -104,7 +88,6 @@ Recommended deployment setup:
 
 - GitHub for source code
 - Render or Railway for the Node.js backend
-- MongoDB Atlas for the online database
 
 ## GitHub Repository
 
