@@ -359,6 +359,15 @@
       const container = document.getElementById("property-container");
       container.innerHTML = "";
       properties.forEach(property => {
+        const brokerName = property.broker?.username || "Broker";
+        const brokerPhone = property.broker?.mobile || "";
+        const brokerEmail = property.broker?.email || "";
+        const brokerContactHtml = brokerPhone
+          ? `<a href="tel:${brokerPhone}" class="contact-broker-btn">Call ${brokerName}</a>`
+          : brokerEmail
+            ? `<a href="mailto:${brokerEmail}" class="contact-broker-btn">Email ${brokerName}</a>`
+            : `<button type="button" class="contact-broker-btn" disabled>No broker contact</button>`;
+
         const card = document.createElement("div");
         card.classList.add("card");
         card.innerHTML = `
@@ -374,7 +383,7 @@
                   <span>Availability: ${property.availability}</span>
                   <span>Services: ${property.services || 'N/A'}</span>
               </div>
-              <a href="#" class="contact-broker-btn">Contact Broker</a>
+              ${brokerContactHtml}
           </div>
         `;
         container.appendChild(card);

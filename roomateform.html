@@ -236,6 +236,9 @@ button:hover {
             <option value="Triple Sharing">Triple Sharing</option>
         </select>
 
+        <label for="photo">Profile Photo:</label>
+        <input type="file" id="photo" name="photo" accept="image/*">
+
         <label for="note">Additional Note:</label>
         <textarea id="note" name="note" rows="3"
             placeholder="Looking for a roommate with similar interests."></textarea>
@@ -248,7 +251,54 @@ button:hover {
     document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("roommateForm");
     const updateBtn = document.getElementById("updateBtn");
+    const nameInput = document.getElementById("name");
     let userId = null; // Store user ID for updating
+
+    async function loadLoggedInProfile() {
+        const storedUserId = localStorage.getItem("roomieUserId");
+        const storedUsername = localStorage.getItem("roomieUsername");
+
+        if (storedUsername && nameInput && !nameInput.value.trim()) {
+            nameInput.value = storedUsername;
+        }
+
+        if (!storedUserId) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/getUser?userId=${encodeURIComponent(storedUserId)}`);
+
+            if (!response.ok) {
+                if (response.status !== 404) {
+                    console.error("Error auto-fetching roommate profile:", response.status);
+                }
+                return;
+            }
+
+            const responseData = await response.json();
+            const userData = responseData.data;
+
+            if (!userData) {
+                return;
+            }
+
+            userId = userData._id;
+            document.getElementById("name").value = userData.name || storedUsername || "";
+            document.getElementById("gender").value = userData.gender || "Male";
+            document.getElementById("hobby").value = userData.hobby || "";
+            document.getElementById("course").value = userData.course || "b.tech";
+            document.getElementById("food").value = userData.food || "Veg";
+            document.getElementById("bhk").value = userData.bhk || "1BHK";
+            document.getElementById("type").value = userData.type || "Single Sharing";
+            document.getElementById("note").value = userData.note || "";
+            updateBtn.textContent = "Save Changes";
+        } catch (error) {
+            console.error("Error auto-fetching roommate profile:", error);
+        }
+    }
+
+    loadLoggedInProfile();
 
     // 🔹 Step 1: Fetch user data when clicking "Update"
     updateBtn.addEventListener("click", async function (event) {
@@ -256,14 +306,19 @@ button:hover {
 
         if (!userId) {
             // Fetch user details (First Click)
+            const storedUserId = localStorage.getItem("roomieUserId");
             const name = document.getElementById("name").value.trim();
-            if (!name) {
+            const query = storedUserId
+                ? `/getUser?userId=${encodeURIComponent(storedUserId)}`
+                : `/getUser?name=${encodeURIComponent(name)}`;
+
+            if (!storedUserId && !name) {
                 alert("Please enter a name to fetch details.");
                 return;
             }
 
             try {
-                const response = await fetch(`http://localhost:3019/getUser?name=${name}`);
+                const response = await fetch(query);
                 const responseData = await response.json();
 
                 if (response.ok && responseData.data) {
@@ -302,7 +357,7 @@ button:hover {
             };
 
             try {
-                const response = await fetch(`http://localhost:3019/roommates/${userId}`, {
+                const response = await fetch(`/roommates/${userId}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(updatedData),
@@ -326,6 +381,67 @@ button:hover {
 
     </script>
     
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("roommateForm");
+        const updateBtn = document.getElementById("updateBtn");
+
+        if (!form || form.dataset.submitBound === "true") {
+            return;
+        }
+
+        form.dataset.submitBound = "true";
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const storedUserId = localStorage.getItem("roomieUserId");
+            if (!storedUserId) {
+                alert("Please log in again before saving your roommate profile.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("user_id", storedUserId);
+            formData.append("name", document.getElementById("name").value.trim());
+            formData.append("gender", document.getElementById("gender").value);
+            formData.append("hobby", document.getElementById("hobby").value.trim());
+            formData.append("course", document.getElementById("course").value);
+            formData.append("food", document.getElementById("food").value);
+            formData.append("bhk", document.getElementById("bhk").value);
+            formData.append("type", document.getElementById("type").value);
+            formData.append("note", document.getElementById("note").value.trim());
+
+            const photoInput = document.getElementById("photo");
+            if (photoInput && photoInput.files.length > 0) {
+                formData.append("photo", photoInput.files[0]);
+            }
+
+            try {
+                const response = await fetch("/submit", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    alert(result.error || "Unable to save roommate details.");
+                    return;
+                }
+
+                alert(result.message || "Roommate details saved successfully!");
+                if (updateBtn) {
+                    updateBtn.textContent = "update";
+                }
+                form.reset();
+            } catch (error) {
+                console.error("Error saving roommate data:", error);
+                alert("Error saving roommate data. Please try again.");
+            }
+        });
+    });
+    </script>
 </body>
 
 </html>

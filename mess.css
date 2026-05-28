@@ -1,33 +1,65 @@
+:root {
+    --bg: #f5f1ea;
+    --surface: rgba(255, 252, 248, 0.94);
+    --surface-strong: #ffffff;
+    --text: #2b3432;
+    --muted: #6c7772;
+    --border: #d9d2c7;
+    --accent: #7a9487;
+    --accent-dark: #5f766b;
+    --track: #ece5db;
+    --shadow: 0 18px 42px rgba(73, 83, 80, 0.12);
+}
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
+    min-height: 100vh;
     padding: 20px;
-    background-color: lightblue;
+    background:
+        radial-gradient(circle at top right, rgba(122, 148, 135, 0.14), transparent 30%),
+        linear-gradient(160deg, #f8f5ef 0%, #ede5da 100%);
+    color: var(--text);
 }
 
 .container {
-    width: 50%;
-    margin: auto;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 0px 10px #ccc;
+    width: min(50%, 740px);
+    margin: 40px auto;
+    background: var(--surface);
+    padding: 28px;
+    border-radius: 20px;
+    border: 1px solid rgba(217, 210, 199, 0.75);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+}
+
+h2 {
+    color: var(--text);
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 8px;
 }
 
 .progress-container {
     width: 100%;
-    background: #ddd;
+    background: var(--track);
     height: 20px;
-    border-radius: 5px;
+    border-radius: 999px;
     position: relative;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+    overflow: hidden;
 }
 
 .progress-bar {
     height: 100%;
     width: 0%;
-    background: green;
-    border-radius: 5px;
+    background: linear-gradient(90deg, var(--accent) 0%, #96aea2 100%);
+    border-radius: 999px;
     transition: width 0.3s ease-in-out;
 }
 
@@ -38,23 +70,56 @@ body {
     transform: translate(-50%, -50%);
     font-size: 12px;
     font-weight: bold;
+    color: #f8fbfa;
 }
 
 .input-field {
     display: block;
-    width: calc(100% - 20px); 
+    width: calc(100% - 20px);
     margin: 10px auto;
-    padding: 8px;
+    padding: 11px 12px;
     box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-strong);
+    color: var(--text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(122, 148, 135, 0.16);
 }
 
 button {
-    width: calc(100% - 20px); 
-    padding: 10px;
-    background: green;
+    width: calc(100% - 20px);
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
     color: white;
     border: none;
     cursor: pointer;
-    margin: 10px auto;
+    margin: 12px auto 0;
     box-sizing: border-box;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(95, 118, 107, 0.2);
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 14px;
+    }
+
+    .container {
+        width: 100%;
+        margin: 12px auto;
+        padding: 20px;
+        border-radius: 16px;
+    }
 }

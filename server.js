@@ -18,7 +18,7 @@ app.use(express.json());
 
 const corsOptions = {
   origin: ["http://127.0.0.1:5500", "http://localhost:5500"], // ✅ ALLOW FRONTEND ORIGIN
-  methods: ["GET", "POST", "PUT"],
+  methods: ["GET", "POST", "PUT", "PATCH"],
   credentials: true,
 };
 app.use(cors(corsOptions));
@@ -40,18 +40,41 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
+function normalizeValue(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildIdentifierQuery(identifier, includeEmail = false) {
+  const normalizedIdentifier = normalizeValue(identifier);
+  const exactMatch = new RegExp(`^${escapeRegex(normalizedIdentifier)}$`, "i");
+
+  if (includeEmail) {
+    return {
+      $or: [{ username: exactMatch }, { email: exactMatch }],
+    };
+  }
+
+  return { username: exactMatch };
+}
+
 // Serve static files
-app.use(express.static(path.join(__dirname, "final_maybe")));
+app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
+
 
 // MongoDB Atlas connection
 const atlasConnectionString =
-  "mongodb+srv://harshitab2510:harshitab2510@db.zwejk.mongodb.net/test?retryWrites=true&w=majority&appName=db";
+  "mongodb://localhost:27017/";
 mongoose
   .connect(atlasConnectionString, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
-  .then(() => console.log("✅ MongoDB Atlas connected successfully"))
+  .then(() => console.log("✅ MongoDB compass connected successfully"))
   .catch((err) => console.error("❌ MongoDB connection failed:", err));
 
 // Broker Schema & Model
@@ -62,8 +85,66 @@ app.get("/", (req, res) => {
 });
 
 app.get("/indexx.html", (req, res) => {
-  res.sendFile(path.join(__dirname, "final_maybe", "indexx.html"));
+  // Look in the main folder instead
+  res.sendFile(path.join(__dirname, "indexx.html"));
 });
+// --- ADD THIS SECTION ---
+app.get("/login.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "login.html"));
+});
+
+app.get("/style.css", (req, res) => {
+  res.sendFile(path.join(__dirname, "style.css"));
+});
+
+app.get("/script.js", (req, res) => {
+  res.sendFile(path.join(__dirname,"script.js"));
+});
+// ------------------------
+
+
+// Route for the Role Selection Page
+// --- 1. The Role Page and its Helper Files ---
+app.get("/role.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "role.html"));
+});
+
+app.get("/role.css", (req, res) => {
+    res.sendFile(path.join(__dirname, "role.css"));
+});
+
+app.get("/role.js", (req, res) => {
+    res.sendFile(path.join(__dirname, "role.js"));
+});
+
+// --- 2. The Pages you are redirecting to ---
+app.get("/register.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "register.html"));
+});
+
+app.get("/broker.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "broker.html"));
+});
+
+app.get("/mess.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "mess.html"));
+});
+// Route for Student Registration
+app.get("/register.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "register.html"));
+});
+
+// Route for Broker Registration
+app.get("/broker.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "broker.html"));
+});
+
+// Route for Mess Owner Registration
+app.get("/mess.html", (req, res) => {
+    res.sendFile(path.join(__dirname, "mess.html"));
+});
+
+
 
 // User Schema & Model (Student)
 const userSchema = new mongoose.Schema({
@@ -89,6 +170,7 @@ const Register = mongoose.model("brokerregistration", brokerSchema);
 
 //broker
 const messSchema = new mongoose.Schema({
+  messName: { type: String, required: true, unique: true },
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   mobile: { type: String, required: true },
@@ -100,15 +182,24 @@ const MESS = mongoose.model("Messregistration", messSchema);
 // Student Registration
 app.post("/register", async (req, res) => {
   try {
-    const { username, password, mobile, email, place } = req.body;
+    const username = normalizeValue(req.body.username);
+    const password = normalizeValue(req.body.password);
+    const mobile = normalizeValue(req.body.mobile);
+    const email = normalizeValue(req.body.email).toLowerCase();
+    const place = normalizeValue(req.body.place);
 
     if (!username || !password || !mobile || !email || !place) {
       return res.status(400).json({ error: "All fields are required" });
     }
 
-    const existingUser = await User.findOne({ username });
+    const existingUser = await User.findOne({
+      $or: [
+        { username: new RegExp(`^${escapeRegex(username)}$`, "i") },
+        { email: new RegExp(`^${escapeRegex(email)}$`, "i") },
+      ],
+    });
     if (existingUser) {
-      return res.status(400).json({ error: "Username already exists" });
+      return res.status(400).json({ error: "Username or email already exists" });
     }
 
     const newUser = new User({ username, password, mobile, email, place });
@@ -138,19 +229,22 @@ app.post("/brokerx", async (req, res) => {
   }
 
   try {
-    const {
-      username,
-      password,
-      email,
-      mobile,
-      BrokerLicense,
-      properttype,
-      location,
-    } = req.body;
-    const existingBroker = await Register.findOne({ username });
+    const username = normalizeValue(req.body.username);
+    const password = normalizeValue(req.body.password);
+    const email = normalizeValue(req.body.email).toLowerCase();
+    const mobile = normalizeValue(req.body.mobile);
+    const BrokerLicense = normalizeValue(req.body.BrokerLicense);
+    const properttype = normalizeValue(req.body.properttype);
+    const location = normalizeValue(req.body.location);
+    const existingBroker = await Register.findOne({
+      $or: [
+        { username: new RegExp(`^${escapeRegex(username)}$`, "i") },
+        { email: new RegExp(`^${escapeRegex(email)}$`, "i") },
+      ],
+    });
 
     if (existingBroker) {
-      return res.status(400).json({ error: "Username already exists" });
+      return res.status(400).json({ error: "Username or email already exists" });
     }
 
     const newBroker = new Register({
@@ -179,25 +273,52 @@ app.post("/brokerx", async (req, res) => {
 //mess registration
 app.post("/mess", async (req, res) => {
   try {
-    const { username, password, mobile, email, place } = req.body;
+    const messName = normalizeValue(req.body.messName || req.body.username);
+    const password = normalizeValue(req.body.password);
+    const mobile = normalizeValue(req.body.mobile);
+    const email = normalizeValue(req.body.email).toLowerCase();
+    const place = normalizeValue(req.body.place);
 
-    if (!username || !password || !mobile || !email || !place) {
+    if (!messName || !password || !mobile || !email || !place) {
       return res.status(400).json({ error: "All fields are required" });
     }
 
-    const existingUser = await MESS.findOne({ username });
+    const existingUser = await MESS.findOne({
+      $or: [
+        { messName: new RegExp(`^${escapeRegex(messName)}$`, "i") },
+        { username: new RegExp(`^${escapeRegex(messName)}$`, "i") },
+        { email: new RegExp(`^${escapeRegex(email)}$`, "i") },
+      ],
+    });
     if (existingUser) {
-      return res.status(400).json({ error: "Username already exists" });
+      return res.status(409).json({ error: "Mess name or email already exists" });
     }
 
-    const newUser = new MESS({ username, password, mobile, email, place });
+    const newUser = new MESS({
+      messName,
+      username: messName,
+      password,
+      mobile,
+      email,
+      place,
+    });
     await newUser.save();
-    console.log("✅ User registered:", username);
+    console.log("✅ User registered:", messName);
     // console.log("Received registration request:", req.body);
 
     res.json({ message: "Registration successful", redirect: "login.html" });
   } catch (error) {
     console.error("❌ Server error during registration:", error);
+
+    if (error && error.code === 11000) {
+      const duplicateField = Object.keys(error.keyPattern || {})[0];
+      const fieldName =
+        duplicateField === "username" || duplicateField === "messName"
+          ? "Mess name"
+          : "Email";
+      return res.status(409).json({ error: `${fieldName} already exists` });
+    }
+
     res.status(500).json({ error: error.message });
   }
 });
@@ -205,19 +326,32 @@ app.post("/mess", async (req, res) => {
 // Login Route
 app.post("/login", async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const username = normalizeValue(req.body.username);
+    const password = normalizeValue(req.body.password);
     let user;
 
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Username and password are required" });
+    }
+
     // Check in Student Database
-    user = await User.findOne({ username });
+    user = await User.findOne(buildIdentifierQuery(username, true));
     if (user && user.password === password) {
       return res
         .status(200)
-        .json({ success: true, role: "student", redirect: "indexx.html" });
+        .json({
+          success: true,
+          role: "student",
+          redirect: "indexx.html",
+          userId: user._id,
+          username: user.username,
+        });
     }
 
     // Check in Broker Database
-    user = await Register.findOne({ username });
+    user = await Register.findOne(buildIdentifierQuery(username, true));
     if (user && user.password === password) {
       return res
         .status(200)
@@ -228,7 +362,14 @@ app.post("/login", async (req, res) => {
         });
     }
 
-    user = await MESS.findOne({ username });
+    const messExactMatch = new RegExp(`^${escapeRegex(username)}$`, "i");
+    user = await MESS.findOne({
+      $or: [
+        { messName: messExactMatch },
+        { username: messExactMatch },
+        { email: messExactMatch },
+      ],
+    });
     if (user && user.password === password) {
       return res
         .status(200)
@@ -238,6 +379,8 @@ app.post("/login", async (req, res) => {
           redirect: "messupdate.html",
         });
     }
+
+    console.log("Login failed for identifier:", username);
 
     return res
       .status(401)
@@ -260,6 +403,7 @@ const roommateSchema = new mongoose.Schema({
   bhk: String,
   type: String,
   note: String,
+  photo: String,
   user_id:String
 });
 const Roommate = mongoose.model("Roommate", roommateSchema);
@@ -281,26 +425,18 @@ const Roommate = mongoose.model("Roommate", roommateSchema);
 
 
 // Modified /submit route to update existing document
-app.post("/submit", async (req, res) => {
+app.post("/submit", upload.single("photo"), async (req, res) => {
   try {
-    console.log(req.body)
-    const { name, gender, hobby, course, food, bhk, type, note } = req.body;
-   
+    console.log(req.body);
+    const { name, gender, hobby, course, food, bhk, type, note, user_id } = req.body;
+    const photo = req.file ? req.file.filename : "";
 
-    // Check if a document with this username already exists
-    let existingUser = await Roommate.findOne({ name });
+    if (!user_id) {
+      return res.status(400).json({ error: "User id is required" });
+    }
 
-    if (existingUser) {
-      // If user exists, return their data to pre-fill the form
-      console.log("✅ User found:", name);
-      return res.json({
-        message: "User data retrieved",
-        data: existingUser,
-      });
-    } 
-
-    // If user does not exist, create a new entry
-    const newUser = new Roommate({
+    const updateData = {
+      user_id,
       name,
       gender,
       hobby,
@@ -309,31 +445,41 @@ app.post("/submit", async (req, res) => {
       bhk,
       type,
       note,
-    });
+    };
 
-    await newUser.save();
-    console.log("✅ New user registered:", name);
+    if (photo) {
+      updateData.photo = photo;
+    }
+
+    const savedProfile = await Roommate.findOneAndUpdate(
+      { user_id },
+      updateData,
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    console.log("Roommate profile saved for user:", user_id);
 
     res.json({
-      message: "Registration successful",
-      data: newUser,
+      message: "Roommate profile saved successfully",
+      data: savedProfile,
     });
-
   } catch (error) {
-    console.error("❌ Error processing request:", error);
+    console.error("Error processing request:", error);
     res.status(500).json({ error: "Server error" });
   }
 });
 
 app.get("/getUser", async (req, res) => {
   try {
-      const { name } = req.query;
+      const { name, userId } = req.query;
 
-      if (!name) {
-          return res.status(400).json({ error: "Name is required" });
+      if (!name && !userId) {
+          return res.status(400).json({ error: "Name or userId is required" });
       }
 
-      const user = await Roommate.findOne({ name });
+      const user = userId
+          ? await Roommate.findOne({ user_id: userId })
+          : await Roommate.findOne({ name });
 
       if (!user) {
           return res.status(404).json({ error: "User not found" });
@@ -344,6 +490,38 @@ app.get("/getUser", async (req, res) => {
   } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ error: "Server error" });
+  }
+});
+app.get("/roommates", async (req, res) => {
+  try {
+    const roommates = await Roommate.find().lean();
+    const userIds = roommates
+      .map((roommate) => roommate.user_id)
+      .filter(Boolean);
+
+    const users = await User.find(
+      { _id: { $in: userIds } },
+      { email: 1, mobile: 1 }
+    ).lean();
+
+    const userMap = new Map(
+      users.map((user) => [String(user._id), user])
+    );
+
+    const roommatesWithContact = roommates.map((roommate) => {
+      const linkedUser = userMap.get(String(roommate.user_id)) || {};
+
+      return {
+        ...roommate,
+        email: linkedUser.email || "",
+        mobile: linkedUser.mobile || "",
+      };
+    });
+
+    res.json(roommatesWithContact);
+  } catch (error) {
+    console.error("Error fetching roommates:", error);
+    res.status(500).json({ error: "Server error" });
   }
 });
 
@@ -443,8 +621,23 @@ app.post("/propertyf", upload.single("image"), async (req, res) => {
 // Get All Properties
 app.get("/get-properties", async (req, res) => {
   try {
-    const properties = await Property.find();
-    res.json(properties);
+    const properties = await Property.find().lean();
+    const brokerLicenses = [...new Set(properties.map((property) => property.brokerlis).filter(Boolean))];
+    const brokers = await Register.find(
+      { BrokerLicense: { $in: brokerLicenses } },
+      { BrokerLicense: 1, username: 1, email: 1, mobile: 1, _id: 0 }
+    ).lean();
+
+    const brokerByLicense = new Map(
+      brokers.map((broker) => [broker.BrokerLicense, broker])
+    );
+
+    const propertiesWithBroker = properties.map((property) => ({
+      ...property,
+      broker: brokerByLicense.get(property.brokerlis) || null,
+    }));
+
+    res.json(propertiesWithBroker);
   } catch (error) {
     console.error("Error fetching properties:", error);
     res.status(500).json({ message: "Internal Server Error" });
@@ -647,3 +840,4 @@ app.put("/messprofiles/update", async (req, res) => {
 app.listen(port, () => {
   console.log(`✅ Server is running on http://localhost:${port}`);
 });
+

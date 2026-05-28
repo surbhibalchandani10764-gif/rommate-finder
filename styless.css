@@ -1,13 +1,14 @@
-/* Base Styles */
 :root {
-    --primary-color: #73C7C7; /* Blue color from original */
-    --secondary-color: #73C7C7; /* Using same blue for consistency */
-    --dark-color: #333; /* Dark text color */
-    --light-color: #f8f9fa; /* Light background */
-    --text-color: #333; /* Main text color */
-    --text-light: #777; /* Lighter text */
-    --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    --primary-color: #738f84;
+    --secondary-color: #8ea89d;
+    --dark-color: #25312e;
+    --light-color: #f7f3ed;
+    --surface-color: #fffdf9;
+    --text-color: #31403c;
+    --text-light: #6c7874;
+    --shadow: 0 12px 30px rgba(58, 70, 66, 0.12);
     --transition: all 0.3s ease;
+    --footer-bg: #31423d;
 }
 
 * {
@@ -21,12 +22,13 @@ body {
     color: var(--text-color);
     line-height: 1.6;
     overflow-x: hidden;
-    background-color: white; /* Keeping white background */
+    background:
+        radial-gradient(circle at top left, rgba(115, 143, 132, 0.1), transparent 22%),
+        linear-gradient(180deg, #faf7f1 0%, #f3ede4 100%);
 }
 
-/* Header Styles */
 header {
-    background-color: white;
+    background-color: rgba(255, 252, 247, 0.92);
     box-shadow: var(--shadow);
     position: fixed;
     width: 100%;
@@ -36,6 +38,7 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    backdrop-filter: blur(10px);
 }
 
 .logo {
@@ -47,7 +50,7 @@ header {
 .logo .circle {
     width: 30px;
     height: 30px;
-    background-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     border-radius: 50%;
 }
 
@@ -63,11 +66,11 @@ nav {
 }
 
 .nav-btn {
-    background-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     color: white;
     border: none;
     padding: 0.5rem 1rem;
-    border-radius: 5px;
+    border-radius: 999px;
     cursor: pointer;
     font-weight: 500;
     transition: var(--transition);
@@ -77,7 +80,7 @@ nav {
 }
 
 .nav-btn:hover {
-    background-color: #3a56d4;
+    filter: brightness(0.96);
     transform: translateY(-2px);
 }
 
@@ -89,12 +92,13 @@ nav {
 .dropdown-content {
     display: none;
     position: absolute;
-    background-color: white;
-    min-width: 160px;
+    background-color: var(--surface-color);
+    min-width: 180px;
     box-shadow: var(--shadow);
     z-index: 1;
-    border-radius: 5px;
+    border-radius: 12px;
     overflow: hidden;
+    border: 1px solid rgba(214, 205, 193, 0.8);
 }
 
 .dropdown-content a {
@@ -109,7 +113,7 @@ nav {
 }
 
 .dropdown-content a:hover {
-    background-color: #f1f1f1;
+    background-color: #f1ece4;
     color: var(--primary-color);
 }
 
@@ -117,7 +121,6 @@ nav {
     display: block;
 }
 
-/* Hero Section */
 .hero {
     position: relative;
     height: 90vh;
@@ -144,7 +147,7 @@ nav {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.4); /* Semi-transparent overlay */
+    background: linear-gradient(90deg, rgba(37, 49, 46, 0.68) 0%, rgba(37, 49, 46, 0.28) 100%);
 }
 
 .hero-text {
@@ -162,13 +165,14 @@ nav {
 }
 
 .highlight {
-    color: white; /* Changed from original to maintain contrast */
+    color: #f9f4ea;
     font-weight: 700;
 }
 
 .tagline {
     font-size: 1.2rem;
     margin-bottom: 2rem;
+    color: rgba(255, 255, 255, 0.92);
 }
 
 .buttons {
@@ -177,7 +181,7 @@ nav {
 }
 
 .cta-btn {
-    background-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     color: white;
     border: none;
     padding: 0.8rem 2rem;
@@ -192,15 +196,13 @@ nav {
 }
 
 .cta-btn:hover {
-    background-color: #73C7C7;
     transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 20px rgba(58, 70, 66, 0.2);
 }
 
-/* Search Bar */
 .search-container {
     padding: 2rem 5%;
-    background-color: white;
+    background-color: transparent;
 }
 
 .search-bar {
@@ -210,7 +212,8 @@ nav {
     box-shadow: var(--shadow);
     border-radius: 50px;
     overflow: hidden;
-    border: 1px solid #ddd;
+    border: 1px solid #ddd5ca;
+    background: var(--surface-color);
 }
 
 .search-bar input {
@@ -219,10 +222,12 @@ nav {
     border: none;
     font-size: 1rem;
     outline: none;
+    background: transparent;
+    color: var(--text-color);
 }
 
 .search-btn {
-    background-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     color: white;
     border: none;
     padding: 0 2rem;
@@ -232,13 +237,13 @@ nav {
 }
 
 .search-btn:hover {
-    background-color: #3a56d4;
+    filter: brightness(0.96);
 }
 
-/* Features Section */
-.features {
+.features,
+.faq-container {
     padding: 5rem 5%;
-    background-color: white;
+    background-color: transparent;
 }
 
 .container {
@@ -255,7 +260,7 @@ nav {
 
 .image-section img {
     width: 100%;
-    border-radius: 10px;
+    border-radius: 18px;
     box-shadow: var(--shadow);
 }
 
@@ -292,12 +297,6 @@ nav {
     font-size: 1.2rem;
 }
 
-/* FAQ Section */
-.faq-container {
-    padding: 5rem 5%;
-    background-color: white;
-}
-
 .section-title {
     text-align: center;
     font-size: 2.5rem;
@@ -319,16 +318,19 @@ nav {
 .faq-item {
     padding: 1.2rem;
     margin-bottom: 10px;
-    background-color: var(--light-color);
+    background-color: rgba(255, 252, 247, 0.9);
     border-left: 4px solid var(--primary-color);
     cursor: pointer;
     transition: var(--transition);
     display: flex;
     align-items: center;
     gap: 10px;
+    border-radius: 0 14px 14px 0;
+    box-shadow: 0 8px 20px rgba(58, 70, 66, 0.08);
 }
 
-.faq-item:hover, .faq-item.active {
+.faq-item:hover,
+.faq-item.active {
     background-color: var(--primary-color);
     color: white;
 }
@@ -339,9 +341,9 @@ nav {
 
 .answers {
     flex: 1;
-    background-color: var(--light-color);
+    background-color: rgba(255, 252, 247, 0.92);
     padding: 2rem;
-    border-radius: 10px;
+    border-radius: 18px;
     box-shadow: var(--shadow);
 }
 
@@ -359,9 +361,8 @@ nav {
     font-size: 1.1rem;
 }
 
-/* Footer */
 footer {
-    background-color: #2c3e50; /* Dark footer background */
+    background-color: var(--footer-bg);
     color: white;
     padding: 4rem 5% 0;
 }
@@ -386,7 +387,7 @@ footer {
 
 .footer-left p {
     margin-bottom: 1.5rem;
-    color: #ccc;
+    color: #d7ddd9;
 }
 
 .newsletter {
@@ -413,7 +414,7 @@ footer {
 }
 
 .newsletter button:hover {
-    background-color: #3a56d4;
+    filter: brightness(0.96);
 }
 
 .footer-links {
@@ -441,13 +442,16 @@ footer {
     margin-bottom: 0.8rem;
 }
 
-.link-column a {
-    color: #ccc;
+.link-column a,
+.footer-contact a,
+.footer-contact p {
+    color: #d7ddd9;
     text-decoration: none;
     transition: var(--transition);
 }
 
-.link-column a:hover {
+.link-column a:hover,
+.footer-contact a:hover {
     color: white;
     padding-left: 5px;
 }
@@ -464,20 +468,9 @@ footer {
 
 .footer-contact p {
     margin-bottom: 1rem;
-    color: #ccc;
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.footer-contact a {
-    color: #ccc;
-    text-decoration: none;
-    transition: var(--transition);
-}
-
-.footer-contact a:hover {
-    color: white;
 }
 
 .social-icons {
@@ -493,7 +486,7 @@ footer {
 }
 
 .social-icons a:hover {
-    color: var(--primary-color);
+    color: #f0ece2;
     transform: translateY(-3px);
 }
 
@@ -502,16 +495,15 @@ footer {
     padding: 1.5rem 0;
     margin-top: 3rem;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    color: #ccc;
+    color: #d7ddd9;
     font-size: 0.9rem;
 }
 
-/* WhatsApp Float */
 .whatsapp-float {
     position: fixed;
     bottom: 30px;
     right: 30px;
-    background-color: #25D366;
+    background-color: #5f8f71;
     color: white;
     width: 60px;
     height: 60px;
@@ -530,20 +522,19 @@ footer {
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 }
 
-/* Responsive Adjustments */
 @media (max-width: 768px) {
     .hero-text h1 {
         font-size: 2.2rem;
     }
-    
+
     .container {
         flex-direction: column;
     }
-    
+
     .faq-wrapper {
         flex-direction: column;
     }
-    
+
     .footer-container {
         flex-direction: column;
     }

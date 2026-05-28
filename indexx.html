@@ -25,7 +25,7 @@
                     <a href="roomateform.html"><i class="fas fa-user-circle"></i> Profile</a>
                 </div>
             </div>
-            <button class="nav-btn" onclick="window.location.href='login.html'"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <button class="nav-btn" onclick="localStorage.removeItem('roomieUserId'); localStorage.removeItem('roomieUsername'); localStorage.removeItem('roomieRole'); window.location.href='login.html'"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </nav>
     </header>
 

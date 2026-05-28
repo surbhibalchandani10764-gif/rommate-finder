@@ -4,179 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registration Form</title>
-    <!-- <link rel="stylesheet" href="style.css">
-    -->
     <link rel="stylesheet" href="brokerf.css">
-    <!-- <style>
-        /* Page Background */
-        /*body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-    background-color: lightblue;
-}
+    <style>
+        .container.register-container {
+            width: 100%;
+            max-width: 700px;
+        }
 
-.container {
-    width: 50%;
-    margin: auto;
-    background: white;
-    padding: 50px;
- 
-    border-radius: 10px;
-    box-shadow: 0px 0px 10px #ccc;
-}
+        label {
+            display: block;
+            margin-bottom: 14px;
+            text-align: left;
+        }
 
-.progress-container {
-    width: 100%;
-    background: #ddd;
-    height: 20px;
-    border-radius: 5px;
-    position: relative;
-    margin-bottom: 20px;
-}
+        .password-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-.progress-bar {
-    height: 100%;
-    width: 0%;
-    background: green;
-    border-radius: 5px;
-    transition: width 0.3s ease-in-out;
-}
+        .password-row .input-field {
+            margin-bottom: 0;
+            flex: 1;
+        }
 
-#progress-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.input-field {
-    display: block;
-    width: calc(100% - 20px); 
-    margin: 10px auto;
-    padding: 8px;
-    box-sizing: border-box;
-}
-
-button {
-    width: calc(100% - 20px); 
-    padding: 10px;
-    background: green;
-    color: white;
-    border: none;
-    cursor: pointer;
-    margin: 10px auto;
-    box-sizing: border-box;
-}*/
-
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-    background-color: lightblue;
-}
-
-.container {
-    width: 1100px;
-    margin: auto;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 0px 10px #ccc;
-}
-
-.progress-container {
-    width: 100%;
-    
-    background: #ddd;
-    height: 20px;
-    border-radius: 5px;
-    position: relative;
-    margin-bottom: 20px;
-}
-
-.progress-bar {
-    height: 100%;
-    width: 0%;
-    background: green;
-    border-radius: 5px;
-    transition: width 0.3s ease-in-out;
-}
-
-#progress-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.input-field {
-    display: block;
-    width: calc(100% - 20px); 
-    margin: 10px auto;
-    padding: 8px;
-    box-sizing: border-box;
-}
-
-button {
-    width: calc(100% - 20px); 
-    padding: 10px;
-    background: green;
-    color: white;
-    border: none;
-    cursor: pointer;
-    margin: 10px auto;
-    box-sizing: border-box;
-}
-
-    </style> -->
-
-
+        .show-password {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container register-container">
         <div class="progress-container">
             <div class="progress-bar" id="progress-bar"></div>
             <span id="progress-text">0% completed</span>
         </div>
-   
-    <form onsubmit="event.preventDefault(); register();">
-        <h2>Register</h2>
-        <section>
-            <div>
-        <label>Username</label>
-        <input type="text" id="username" class="input-field" oninput="updateProgress()" required></div>
 
-    <div>
-        <label>Password</label>
-        <div class="password-container">
-            <input type="password" id="password" class="input-field" oninput="updateProgress()" required>
-            <input type="checkbox" onclick="togglePassword()"> show
-        </div>
-    </div>
+        <form id="registration-form">
+            <h2>Register</h2>
 
-<div>
-        <label>Mobile</label>
-        <input type="tel" id="mobile" class="input-field" oninput="updateProgress()" required>
-    </div>
-    
-    <div>
-        <label>Email</label>
-        <input type="email" id="email" class="input-field" oninput="updateProgress()" required></div>
+            <section>
+                <label for="username">Username
+                    <input type="text" id="username" class="input-field" required>
+                </label>
 
-    <div>
-        <label>Place</label>
-        <input type="text" id="place" class="input-field" oninput="updateProgress()" required>
-    </div>
-    </section>
+                <label for="password">Password
+                    <div class="password-row">
+                        <input type="password" id="password" class="input-field" required>
+                        <label class="show-password" for="show-password">
+                            <input type="checkbox" id="show-password">
+                            Show
+                        </label>
+                    </div>
+                </label>
 
-        
-        <button type="submit">Register</button>
-    </form>
+                <label for="mobile">Mobile
+                    <input type="tel" id="mobile" class="input-field" required>
+                </label>
+
+                <label for="email">Email
+                    <input type="email" id="email" class="input-field" required>
+                </label>
+
+                <label for="place">Place
+                    <input type="text" id="place" class="input-field" required>
+                </label>
+            </section>
+
+            <button type="submit">Register</button>
+        </form>
     </div>
 
     <script>
@@ -186,9 +86,8 @@ button {
             const mobile = document.getElementById("mobile").value.trim();
             const email = document.getElementById("email").value.trim();
             const place = document.getElementById("place").value.trim();
-            
-            
-            if (!username || !password || !mobile || !email || !place ) {
+
+            if (!username || !password || !mobile || !email || !place) {
                 alert("All fields are required.");
                 return;
             }
@@ -196,49 +95,57 @@ button {
             const response = await fetch("http://localhost:3019/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password, mobile, email, place})
+                body: JSON.stringify({ username, password, mobile, email, place })
             });
 
             const data = await response.json();
 
             if (response.ok) {
                 alert(data.message);
-                window.location.href = "login.html"; // Redirect to login
+                window.location.href = "login.html";
             } else {
                 alert(data.error);
             }
         }
 
         function togglePassword() {
-            let passwordField = document.getElementById("password");
+            const passwordField = document.getElementById("password");
             passwordField.type = passwordField.type === "password" ? "text" : "password";
         }
-        document.addEventListener("DOMContentLoaded", function() {
-    const form = document.getElementById("registration-form");
-    const inputs = form.querySelectorAll(".input-field");
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("registration-form");
+            const inputs = form.querySelectorAll(".input-field");
             const progressBar = document.getElementById("progress-bar");
             const progressText = document.getElementById("progress-text");
-        
+            const showPassword = document.getElementById("show-password");
+
             function updateProgress() {
                 let filled = 0;
+
                 inputs.forEach(input => {
                     if (input.value.trim() !== "") {
                         filled++;
                     }
                 });
-                let percentage = (filled / inputs.length) * 100;
+
+                const percentage = (filled / inputs.length) * 100;
                 progressBar.style.width = percentage + "%";
                 progressText.innerText = `${Math.round(percentage)}% completed`;
             }
-        
+
             inputs.forEach(input => {
                 input.addEventListener("input", updateProgress);
                 input.addEventListener("change", updateProgress);
             });
-        
-});
 
+            showPassword.addEventListener("change", togglePassword);
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                await register();
+            });
+        });
     </script>
-
 </body>
 </html>
